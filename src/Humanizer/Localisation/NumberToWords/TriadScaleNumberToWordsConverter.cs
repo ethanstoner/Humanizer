@@ -138,7 +138,7 @@ class TriadScaleNumberToWordsConverter(TriadScaleNumberToWordsConverter.Profile 
         }
 
         words = words[..^1];
-        words = ApplyOrdinalVowelRestoration(words, (int)(magnitude % 10));
+        words = ApplyOrdinalVowelRestoration(words, (int)(magnitude % 100));
         words = ApplyExactScaleOrdinalTransforms(words, magnitude);
         words += profile.CommonOrdinalStem + GetOrdinalGenderSuffix(gender);
         return number < 0 ? profile.MinusWord + " " + words : words;
@@ -174,11 +174,12 @@ class TriadScaleNumberToWordsConverter(TriadScaleNumberToWordsConverter.Profile 
     /// <summary>
     /// Restores the final vowel for specific ordinal units.
     /// </summary>
-    string ApplyOrdinalVowelRestoration(string words, int lastUnit) =>
-        lastUnit switch
+    string ApplyOrdinalVowelRestoration(string words, int tensAndUnits) =>
+        tensAndUnits switch
         {
-            3 => words + profile.OrdinalUnit3RestoredVowel,
-            6 => words + profile.OrdinalUnit6RestoredVowel,
+            13 or 16 => words,
+            _ when tensAndUnits % 10 == 3 => words + profile.OrdinalUnit3RestoredVowel,
+            _ when tensAndUnits % 10 == 6 => words + profile.OrdinalUnit6RestoredVowel,
             _ => words
         };
 
